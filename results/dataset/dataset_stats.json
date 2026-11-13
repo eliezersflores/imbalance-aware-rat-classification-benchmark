@@ -1,0 +1,45 @@
+{
+  "n_recordings": 229,
+  "n_discarded": 3,
+  "n_recordings_with_segments": 228,
+  "height": {
+    "mean": 429.09170305676855,
+    "std": 54.87589963438748,
+    "min": 150,
+    "max": 498,
+    "median": 449.0
+  },
+  "width": {
+    "mean": 3257.1353711790393,
+    "std": 11198.6933402893,
+    "min": 74,
+    "max": 168013,
+    "median": 2150.0,
+    "p95": 6581.399999999999
+  },
+  "segments_per_class": {
+    "dab": 1076,
+    "dvbt": 824,
+    "fm": 494,
+    "gsm": 182,
+    "lte": 631,
+    "tetra": 201
+  },
+  "recordings_per_class": {
+    "dab": 32,
+    "dvbt": 33,
+    "fm": 41,
+    "gsm": 45,
+    "lte": 40,
+    "tetra": 38
+  },
+  "largest_recording_share": {
+    "dab": 0.7258364312267658,
+    "dvbt": 0.06553398058252427,
+    "fm": 0.04048582995951417,
+    "gsm": 0.09340659340659341,
+    "lte": 0.0491283676703645,
+    "tetra": 0.5124378109452736
+  },
+  "segment_width": 215
+}

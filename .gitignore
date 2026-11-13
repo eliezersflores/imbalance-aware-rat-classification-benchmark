@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# symlink para o dataset (ver README para obtencao)
+images
+# modelos treinados, grandes (reproduzir com run_benchmark.py)
+results/trainval/
+*.log
