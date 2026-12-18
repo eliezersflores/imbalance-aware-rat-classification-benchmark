@@ -9,8 +9,7 @@ Description:
 Characterizes the ElectroSense PSD Spectrum Dataset and produces the dataset
 figures and statistics quoted in the paper.
 
-The conference version reported the variability of the spectrogram dimensions
-through four summary statistics. Those statistics hide the shape of the
+Summary statistics of the spectrogram dimensions hide the shape of the
 distribution, which is what actually justifies the partitioning strategy: the
 width is heavy-tailed over almost four orders of magnitude, so no single
 resize factor can serve the whole dataset. This script makes that explicit.
@@ -46,8 +45,8 @@ import jcis_style
 
 import common
 
-# The raw spectrum matrices live in the conference-version repository, next to
-# this one. Only their shapes are needed here, so they are memory-mapped.
+# The raw spectrum matrices live in the preprocessing repository, next to this
+# one (see README). Only their shapes are needed here, so they are memory-mapped.
 DEFAULT_SPECTRA_DIR = '../imbalance-aware-rat-spectrogram-classification/spectrum_bands_2'
 
 DATASET_RESULTS_DIR = './results/dataset'
@@ -61,23 +60,20 @@ CLASS_LABELS = {
     'tetra': 'TETRA',
 }
 
-# Width of the horizontal segments, in columns, as adopted in the conference
-# paper and kept here.
+# Width of the horizontal segments, in columns, as adopted by Scalingi et al.
+# (INFOCOM 2023) for this dataset.
 SEGMENT_WIDTH = 215
 
 
 def label_of(filename):
     '''Extracts the radio access technology encoded in a file name.
 
-    The conference-version pipeline read the label from the fourth
-    underscore-separated field. That works for the usual
-    'SpectrumBands_<f1>_<f2>_<label>_<site>_...' names, but not for the
+    Reading the label from the fourth underscore-separated field works for the
+    usual 'SpectrumBands_<f1>_<f2>_<label>_<site>_...' names, but not for the
     sixteen recordings of the alcorcon1 sensor distributed as
     'alcorcon_Feb_2_21SpectrumBands_...', where the fourth field is
-    '21SpectrumBands'. Those recordings were consequently dropped from
-    metadata.csv, which is why the dimension statistics of the conference
-    paper describe 213 recordings while the spectrogram crops were generated
-    from 228.
+    '21SpectrumBands', so a field-based parser silently drops those
+    recordings.
 
     Searching the name for a known technology token instead is robust to both
     naming conventions, and recovers the full population.

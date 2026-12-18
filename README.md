@@ -2,37 +2,32 @@
 
 # **Doubly Balanced Cross-Entropy for Radio Access Technology Classification from Crowdsensed Spectrograms**
 
-*Extended journal version of the SBrT 2026 paper "Imbalance-Aware MobileNet for Automated Classification of Radio Technologies in Spectrograms".*
-
 Developed mainly by **Prof. Eliezer Soares Flores** (https://scholar.google.com.br/citations?user=3jNjADcAAAAJ&hl=pt-BR&oi=ao).
 
 If you are interested in this work, would like to discuss possible collaborations, or encounter any difficulties reproducing the experiments, please feel free to contact me at:
 
 **eliezersflores@gmail.com**
 
-## 1. What this repository adds to the conference version
+## 1. Overview
 
-The conference version
-(https://github.com/eliezersflores/imbalance-aware-rat-spectrogram-classification)
-evaluated a single feature extractor, MobileNetV3-Small, under two training
-configurations. This repository keeps that pipeline unchanged, formalizes the
-proposed training objective as the doubly balanced cross-entropy (DBCE), and
-extends the evaluation along four directions:
+This repository contains the code and the test results of a benchmark of the
+proposed doubly balanced cross-entropy (DBCE) for radio access technology
+classification from crowdsensed spectrograms. It covers:
 
-1. **Eight backbones instead of one.** Six lightweight architectures
-   (MobileNetV3-Small, MobileNetV3-Large, MobileNetV2, NASNet-Mobile,
-   EfficientNet-B0, EfficientNetV2-B0) and two substantially heavier
-   reference models (ResNet-50, ConvNeXt-Tiny).
+1. **Eight backbones.** Six lightweight architectures (MobileNetV3-Small,
+   MobileNetV3-Large, MobileNetV2, NASNet-Mobile, EfficientNet-B0,
+   EfficientNetV2-B0) and two substantially heavier reference models
+   (ResNet-50, ConvNeXt-Tiny).
 
 2. **Four training objectives.** Standard cross-entropy (CE),
    inverse-frequency class-weighted cross-entropy (WCE), focal loss (FL) and
    the proposed DBCE, plus two single-component variants of DBCE used in the
    component ablation.
 
-3. **Five recording-level partitions.** The reference partition of the
-   conference version and four additional partitions built by the same
-   recipe, so every aggregate comparison between objectives is reported as
-   mean and standard deviation over the partitions.
+3. **Five recording-level partitions.** A reference partition and four
+   additional partitions built by the same recipe, so every aggregate
+   comparison between objectives is reported as mean and standard deviation
+   over the partitions.
 
 4. **Measured computational cost.** Parameter counts, multiply-accumulate
    operations, serialized model size and measured GPU and CPU inference
@@ -60,11 +55,13 @@ dataset of real-world spectrum measurements collected via RTL-SDR sensors over
 the 24 MHz to 1.7 GHz range, covering six radio access technologies: DAB,
 DVB-T, FM, GSM, LTE and TETRA.
 
-The spectrogram crops consumed here are the output of the preprocessing stage
-of the conference-version repository, which partitions each variable-width
-spectrogram into 215-column segments and resizes them to 224x224. Rather than
-duplicating roughly 3,400 images, this repository expects the `images/`
-directory of that repository:
+The spectrogram segments consumed here are produced by a separate
+preprocessing repository
+(https://github.com/eliezersflores/imbalance-aware-rat-spectrogram-classification),
+which partitions each variable-width spectrogram into 215-column segments, the
+width adopted by Scalingi et al. (INFOCOM 2023) for this dataset, and resizes
+them to 224x224. Rather than duplicating roughly 3,400 images, this repository
+expects the `images/` directory of that repository:
 
 ```bash
 ln -s ../imbalance-aware-rat-spectrogram-classification/images images
@@ -81,7 +78,7 @@ images/
 To regenerate the crops from scratch, download the dataset from Zenodo
 (https://zenodo.org/records/7521246), place the
 `spectrum_bands/opt/shared/alessio/Data_Transmitters_Identification/spectrum_bands_2`
-folder at the root of the conference-version repository, and run its
+folder at the root of the preprocessing repository, and run its
 `build_metadata.py`, `split_dataset.py`, `build_images_trainval.py` and
 `build_images_test.py` scripts, in that order.
 

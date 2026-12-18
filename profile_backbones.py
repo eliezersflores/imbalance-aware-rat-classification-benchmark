@@ -10,11 +10,9 @@ Measures the computational cost of every backbone of the benchmark: parameter
 counts, multiply-accumulate operations (MACs) per inference, on-disk model
 size, and measured inference latency and throughput on both GPU and CPU.
 
-This closes a gap of the conference version, which claimed computational
-efficiency without ever measuring it. The numbers produced here are what
-populates the cost table of the journal paper, so that the accuracy of each
-backbone can be read against its actual deployment cost rather than against
-its reputation.
+The numbers produced here populate the cost table of the paper, so that the
+accuracy of each backbone can be read against its actual deployment cost
+rather than against its reputation.
 
 Latency is reported at batch size 1, which is the relevant figure for a sensor
 classifying segments as they arrive, and throughput at batch size 32, which is

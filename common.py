@@ -12,10 +12,8 @@ architectures lives here, so that the only thing that changes from one run to
 the next is the backbone itself and the imbalance-aware treatment.
 
 The recording-level split, the per-sample weighting scheme and the input
-preprocessing are ported unchanged from the SBrT 2026 version of this work
-(https://github.com/eliezersflores/imbalance-aware-rat-spectrogram-classification),
-so that the MobileNetV3-Small rows of the benchmark reproduce the numbers
-reported there.
+preprocessing are defined once here and shared by every backbone and training
+objective.
 '''
 
 import collections
@@ -100,12 +98,12 @@ TEST_RESULTS_DIR = './results/test'
 # 'none'      : plain, imbalance-agnostic baseline.
 # 'class'     : class weights only, i.e. the usual inverse-frequency scheme.
 # 'class+rec' : class weights plus recording weights, plus the resampling cap,
-#               which is the imbalance-aware treatment proposed in the SBrT
-#               version of this work and the default here.
+#               i.e. the proposed doubly balanced cross-entropy (DBCE), and
+#               the default here.
 #
-# The intermediate 'class' variant is new with respect to the conference paper
-# and makes it possible to tell how much of the gain comes from equalizing the
-# classes and how much from equalizing the recordings inside each class.
+# Comparing 'class' with 'class+rec' tells how much of the gain comes from
+# equalizing the classes and how much from equalizing the recordings inside
+# each class.
 
 # Ablation variants of the proposed DBCE ('class+rec'):
 # 'class+recw' : class + recording weights, WITHOUT the resampling cap.
@@ -430,7 +428,7 @@ def make_ds(paths, labels, training=False, weights=None):
 def build_model(backbone, preprocess, num_classes, name):
     '''Attaches the shared classification head to a frozen backbone.
 
-    The head is the one of the conference paper: global average pooling, batch
+    The head is shared by every backbone: global average pooling, batch
     normalization, dropout, a 300-unit ReLU layer, dropout again and a softmax
     output. Augmentation is applied inside the model, so it is active only
     during training and is automatically bypassed at inference time.
@@ -523,10 +521,9 @@ def save_cm(cm_to_plot, class_names, out_dir, fname_base, fmt):
 def evaluate_full(model, ds, class_names, out_dir, loss_value, split_name):
     '''Computes and stores the confusion matrices and the per-class metrics.
 
-    Per-class recall is the quantity reported as 'per-class accuracy' in the
-    conference paper, i.e. the diagonal of the row-normalized confusion matrix.
+    Per-class recall is the diagonal of the row-normalized confusion matrix.
     Precision and F1 are also stored here, since macro-F1 is the metric used to
-    rank the backbones in the journal version.
+    rank the backbones in the paper.
     '''
     y_true = []
     y_pred = []
