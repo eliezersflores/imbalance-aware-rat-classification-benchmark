@@ -1,8 +1,8 @@
 ## Source code associated with the paper
 
-# **Lightweight Convolutional Backbones for Imbalance-Aware Classification of Radio Access Technologies in Spectrograms**
+# **Doubly Balanced Cross-Entropy for Radio Access Technology Classification from Crowdsensed Spectrograms**
 
-*Extended version of the SBrT 2026 paper "Imbalance-Aware MobileNet for Automated Classification of Radio Technologies in Spectrograms", prepared for submission to the Journal of Communication and Information Systems (JCIS).*
+*Extended journal version of the SBrT 2026 paper "Imbalance-Aware MobileNet for Automated Classification of Radio Technologies in Spectrograms".*
 
 Developed mainly by **Prof. Eliezer Soares Flores** (https://scholar.google.com.br/citations?user=3jNjADcAAAAJ&hl=pt-BR&oi=ao).
 
@@ -15,31 +15,34 @@ If you are interested in this work, would like to discuss possible collaboration
 The conference version
 (https://github.com/eliezersflores/imbalance-aware-rat-spectrogram-classification)
 evaluated a single feature extractor, MobileNetV3-Small, under two training
-configurations. This repository keeps that pipeline unchanged and extends the
-evaluation along three directions:
+configurations. This repository keeps that pipeline unchanged, formalizes the
+proposed training objective as the doubly balanced cross-entropy (DBCE), and
+extends the evaluation along four directions:
 
-1. **Eight backbones instead of one.** Six lightweight, edge-oriented
-   architectures (MobileNetV3-Small, MobileNetV3-Large, MobileNetV2,
-   NASNet-Mobile, EfficientNet-B0, EfficientNetV2-B0) and two substantially
-   heavier reference models (ResNet-50, ConvNeXt-Tiny) that bound how much
-   accuracy is given up by staying in the lightweight regime.
+1. **Eight backbones instead of one.** Six lightweight architectures
+   (MobileNetV3-Small, MobileNetV3-Large, MobileNetV2, NASNet-Mobile,
+   EfficientNet-B0, EfficientNetV2-B0) and two substantially heavier
+   reference models (ResNet-50, ConvNeXt-Tiny).
 
-2. **Three imbalance-aware regimes instead of two.** Besides the plain
-   baseline and the full treatment of the conference paper, an intermediate
-   configuration applying only inverse-frequency class weights is included.
-   This separates the contribution of equalizing the classes from the
-   contribution of equalizing the recordings inside each class.
+2. **Four training objectives.** Standard cross-entropy (CE),
+   inverse-frequency class-weighted cross-entropy (WCE), focal loss (FL) and
+   the proposed DBCE, plus two single-component variants of DBCE used in the
+   component ablation.
 
-3. **Measured computational cost.** Parameter counts, multiply-accumulate
+3. **Five recording-level partitions.** The reference partition of the
+   conference version and four additional partitions built by the same
+   recipe, so every aggregate comparison between objectives is reported as
+   mean and standard deviation over the partitions.
+
+4. **Measured computational cost.** Parameter counts, multiply-accumulate
    operations, serialized model size and measured GPU and CPU inference
-   latency. The conference version claimed computational efficiency without
-   measuring it.
+   latency.
 
-Everything that has to be identical across backbones — the recording-level
+Everything that has to be identical across backbones (the recording-level
 split, the classification head, the augmentation, the optimizer and the
-schedule — is defined once in `common.py` and shared, so differences in the
-results are attributable to the feature extractor and to the weighting regime
-rather than to the experimental setup.
+schedule) is defined once in `common.py` and shared, so differences in the
+results are attributable to the feature extractor and to the training
+objective rather than to the experimental setup.
 
 ## 2. Environment setup
 
@@ -90,23 +93,30 @@ split leaks, and inflates validation accuracy by roughly 15 points. The
 training/validation split is driven by a fixed seed, so all backbones see
 exactly the same recordings and the comparison is paired.
 
-The three weighting regimes, selected with `--weighting`, are:
+Five recording-level partitions are used: the reference partition (no
+`--split-seed`) and four resampled partitions (`--split-seed 1` to `4`).
 
-| Regime | Flag value | Treatment |
+The training objectives, selected with `--weighting`, are:
+
+| Objective | Flag value | Treatment |
 | --- | --- | --- |
-| Baseline | `none` | Imbalance-agnostic |
-| Class weights | `class` | Inverse-frequency class weights |
-| Proposed | `class+rec` | Class weights, plus recording weights inside each class, plus a cap of 60 training crops per recording |
+| CE | `none` | Standard, imbalance-agnostic cross-entropy |
+| WCE | `class` | Inverse-frequency class weights |
+| FL | `focal` | Focal loss, gamma = 2, inverse-frequency alpha |
+| DBCE (proposed) | `class+rec` | Class weights, plus recording weights inside each class, plus a cap of 60 training segments per recording |
+| WCE + recording weights | `class+recw` | Ablation only: DBCE without the cap |
+| WCE + cap | `class+cap` | Ablation only: DBCE without the recording weights |
 
-The second level matters because this dataset is imbalanced across recordings
-as much as across classes: a single DAB recording alone provides about 76% of
-the crops of its class, so a class-weighted model still ends up memorizing that
-one recording instead of learning the technology.
+The second balancing level matters because this dataset is imbalanced across
+recordings as much as across classes: a single DAB recording alone supplies
+about 73% of the segments of its class, so a class-weighted model can meet
+the class-balance objective while learning that one recording instead of the
+technology.
 
 ## 5. Execution order
 
 Run the whole benchmark, which trains and evaluates every backbone under every
-regime, sequentially and each in its own subprocess:
+objective, sequentially and each in its own subprocess:
 
 ```bash
 python run_benchmark.py
@@ -119,6 +129,13 @@ python train.py --backbone mobilenetv3_small --weighting class+rec
 python test.py  --backbone mobilenetv3_small --weighting class+rec
 ```
 
+Then run the four resampled partitions (`--split-seed 1` to `4`) of every
+configuration used in the paper:
+
+```bash
+bash queue_seeds.sh
+```
+
 Measure the computational cost of every backbone. Run this on an otherwise
 idle GPU, since it reports measured latency:
 
@@ -129,15 +146,17 @@ python profile_backbones.py
 Finally, generate the tables and figures of the paper:
 
 ```bash
-python make_tables.py
+python make_tables.py            # reference-partition tables, cost table and figure
+python make_stability_table.py   # macro-F1 over the five partitions
+python make_ablation_table.py    # component ablation over the five partitions
 ```
 
 ## 6. Outputs
 
 ```text
 results/
-├── trainval/<backbone>_<regime>/   model, weights, history, validation metrics
-├── test/<backbone>_<regime>/       test metrics, confusion matrices
+├── trainval/<backbone>_<objective>[_seedN]/   model, weights, history, validation metrics (not versioned)
+├── test/<backbone>_<objective>[_seedN]/       test metrics, confusion matrices
 ├── cost/                           cost_profile.{json,csv}
 ├── logs/                           per-run stdout/stderr
 └── tables/                         summary.csv and the .tex tables of the paper
@@ -154,8 +173,11 @@ deployment.
 | --- | --- |
 | `common.py` | Shared configuration, recording-level split, weighting, data pipelines, metrics, plots |
 | `backbones.py` | Registry of the compared feature extractors |
-| `train.py` | Trains one (backbone, regime) configuration |
+| `train.py` | Trains one (backbone, objective, partition) configuration |
 | `test.py` | Evaluates one configuration on the held-out test partition |
 | `profile_backbones.py` | Parameters, MACs, model size, GPU and CPU latency |
-| `run_benchmark.py` | Driver over the whole grid |
-| `make_tables.py` | Aggregates results into the tables and figures of the paper |
+| `run_benchmark.py` | Driver over the whole grid on the reference partition |
+| `queue_seeds.sh` | Runs the four resampled partitions |
+| `make_tables.py` | Reference-partition tables, cost table and accuracy-versus-cost figure |
+| `make_stability_table.py` | Stability table over the five partitions |
+| `make_ablation_table.py` | Component-ablation table over the five partitions |

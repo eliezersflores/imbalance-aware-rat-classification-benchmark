@@ -1,0 +1,20 @@
+Test accuracy: 0.805915
+Test loss: 0.658328
+Macro precision: 0.789675
+Macro recall:    0.811695
+Macro F1:        0.793004
+
+Per-class:
+dab	P=0.514286	R=0.760563	F1=0.613636	Support=71
+dvbt	P=0.896825	R=0.668639	F1=0.766102	Support=169
+fm	P=0.929293	R=0.851852	F1=0.888889	Support=108
+gsm	P=0.796296	R=0.860000	F1=0.826923	Support=50
+lte	P=0.874074	R=0.967213	F1=0.918288	Support=122
+tetra	P=0.727273	R=0.761905	F1=0.744186	Support=21
+
+Spectrogram-level (majority voting over segments):
+Spectrograms: 46
+Accuracy:        0.869565
+Macro precision: 0.872751
+Macro recall:    0.864418
+Macro F1:        0.861141
