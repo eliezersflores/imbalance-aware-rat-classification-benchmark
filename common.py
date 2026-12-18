@@ -118,7 +118,7 @@ MAX_CROPS_PER_RECORDING = 60
 class PerCropMinMax(keras.layers.Layer):
     '''Rescales each crop of the batch to the full 0-255 range.
 
-    build_images_trainval.py maps every spectrum to grayscale with a single
+    build_segments.py maps every spectrum to grayscale with a single
     global dB range, so each receiver keeps its own gain and noise floor in the
     image. Rescaling each crop removes that sensor-dependent offset. It is a
     layer rather than a preprocessing step so that the exact same operation is
@@ -185,7 +185,7 @@ def run_tag(backbone, weighting, split_seed=None):
 
 # DATA LOADING
 #
-# Crops produced by build_images_trainval.py are named '<source_id>_k<NN>.png',
+# Segments produced by build_segments.py are named '<source_id>_k<NN>.png',
 # where <source_id> identifies the recording (.npy spectrum matrix) they were
 # extracted from. Stripping the '_k<NN>' suffix therefore recovers the group.
 

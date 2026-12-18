@@ -7,9 +7,9 @@ eliezersflores@gmail.com
 
 Description:
 Evaluates one trained (backbone, weighting) configuration on the held-out test
-partition. The test partition is built at the recording level by
-split_dataset.py, so no recording contributes crops to both the
-training-validation and the test subsets.
+partition. The test partition is built at the recording level, so no
+recording contributes segments to both the training-validation and the test
+subsets.
 
 Besides the segment-level metrics, this script also reports the
 spectrogram-level metrics obtained by majority voting over the segments of

@@ -5,3 +5,5 @@ images
 # modelos treinados, grandes (reproduzir com run_benchmark.py)
 results/trainval/
 *.log
+# raw dataset (download from Zenodo, see README)
+spectrum_bands_2

@@ -45,9 +45,9 @@ import jcis_style
 
 import common
 
-# The raw spectrum matrices live in the preprocessing repository, next to this
-# one (see README). Only their shapes are needed here, so they are memory-mapped.
-DEFAULT_SPECTRA_DIR = '../imbalance-aware-rat-spectrogram-classification/spectrum_bands_2'
+# The raw spectrum matrices (see README). Only their shapes are needed here, so
+# they are memory-mapped.
+DEFAULT_SPECTRA_DIR = './spectrum_bands_2'
 
 DATASET_RESULTS_DIR = './results/dataset'
 

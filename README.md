@@ -55,32 +55,29 @@ dataset of real-world spectrum measurements collected via RTL-SDR sensors over
 the 24 MHz to 1.7 GHz range, covering six radio access technologies: DAB,
 DVB-T, FM, GSM, LTE and TETRA.
 
-The spectrogram segments consumed here are produced by a separate
-preprocessing repository
-(https://github.com/eliezersflores/imbalance-aware-rat-spectrogram-classification),
-which partitions each variable-width spectrogram into 215-column segments, the
-width adopted by Scalingi et al. (INFOCOM 2023) for this dataset, and resizes
-them to 224x224. Rather than duplicating roughly 3,400 images, this repository
-expects the `images/` directory of that repository:
+Download the dataset from Zenodo (https://zenodo.org/records/7521246) and
+place the
+`spectrum_bands/opt/shared/alessio/Data_Transmitters_Identification/spectrum_bands_2`
+folder at the root of this repository. Then build the spectrogram segments:
 
 ```bash
-ln -s ../imbalance-aware-rat-spectrogram-classification/images images
+python build_segments.py
 ```
 
-The expected layout is:
+The script maps every spectrum matrix to 8-bit grayscale with a single global
+intensity range and divides it along the time axis into non-overlapping
+segments of 215 columns, the width adopted by Scalingi et al. (INFOCOM 2023)
+for this dataset. The 229 usable recordings yield 3,408 segments; the one
+recording narrower than a segment yields none. The reference test partition
+(46 recordings) is read from `results/dataset/reference_test_recordings.txt`.
+Resizing to 224x224 and per-segment normalization happen inside the input
+pipeline of `common.py`. The resulting layout is:
 
 ```text
 images/
 ├── trainval/{dab,dvbt,fm,gsm,lte,tetra}/<recording>_k<NN>.png
 └── test/{dab,dvbt,fm,gsm,lte,tetra}/<recording>_k<NN>.png
 ```
-
-To regenerate the crops from scratch, download the dataset from Zenodo
-(https://zenodo.org/records/7521246), place the
-`spectrum_bands/opt/shared/alessio/Data_Transmitters_Identification/spectrum_bands_2`
-folder at the root of the preprocessing repository, and run its
-`build_metadata.py`, `split_dataset.py`, `build_images_trainval.py` and
-`build_images_test.py` scripts, in that order.
 
 ## 4. Experimental design
 
@@ -168,6 +165,7 @@ deployment.
 
 | File | Purpose |
 | --- | --- |
+| `build_segments.py` | Builds the spectrogram segments from the raw dataset |
 | `common.py` | Shared configuration, recording-level split, weighting, data pipelines, metrics, plots |
 | `backbones.py` | Registry of the compared feature extractors |
 | `train.py` | Trains one (backbone, objective, partition) configuration |
